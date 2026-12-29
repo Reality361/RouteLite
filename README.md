@@ -1,15 +1,25 @@
 # RouteLite
 
-RouteLite classifies task difficulty and recommends a reasoning effort. It works with Python 3.10+ and the standard library. Enable Ollama if you want a local model to help classify ambiguous tasks.
+RouteLite is an Agent Skill for choosing how much reasoning a task needs before handing it to an LLM. It returns a reasoning tier, an effort recommendation, and the reason behind the decision. Workflows can also map tiers to their own model IDs.
 
-![RouteLite CLI output for a typo fix, a pagination task, and a race-condition diagnosis](docs/images/cli-demo.png)
+## Use the Agent Skill
 
-## Quick start
+Open the full RouteLite checkout as a workspace in Codex. The [RouteLite skill](.agents/skills/routelite/SKILL.md) is discoverable under `.agents/skills/`. Explicitly invoke it with `$routelite`, or ask Codex to recommend the right reasoning effort for a task.
+
+> Use $routelite to recommend a reasoning effort for diagnosing an intermittent race condition. Explain the recommendation.
+
+The skill runs the RouteLite classifier and reports the decision. For example, a race condition gets the Deep tier with high effort. Pass your own model choices if the agent should include a target model. The recommendation leaves execution and provider selection to the calling workflow.
+
+Python 3.10+ is sufficient for the checkout. To make the skill available in other Codex workspaces, run `python -m pip install .` from this checkout, then copy `.agents/skills/routelite` to `~/.agents/skills/routelite`. Use the same Python environment for installation and execution. Other Agent Skills hosts can load the same `SKILL.md` from their configured skill directory.
+
+## Use the CLI or Python API
 
 ```powershell
 python -m routelite --json "Diagnose a race condition"
 python -m routelite --json --standard-model my-coding-model "Implement pagination"
 ```
+
+![RouteLite CLI output for a typo fix, a pagination task, and a race-condition diagnosis](docs/images/cli-demo.png)
 
 | Tier | Suggested effort | Example |
 | --- | --- | --- |
@@ -23,7 +33,7 @@ The JSON decision includes the offline baseline, the selected tier and the reaso
 
 ```mermaid
 flowchart TD
-    A[Task from CLI or Python API] --> B[Offline rules and example matching]
+    A[Task from Agent Skill, CLI, or Python API] --> B[Offline rules and example matching]
     B --> C{Use Ollama for this task?}
     C -->|Offline mode or clear hybrid decision| F[Keep offline tier]
     C -->|Model mode or ambiguous hybrid task| D[Local Ollama classifier]

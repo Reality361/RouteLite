@@ -1,0 +1,4 @@
+interface:
+  display_name: "RouteLite"
+  short_description: "Route tasks by model and reasoning effort"
+  default_prompt: "Use $routelite to recommend a reasoning effort for this task."
