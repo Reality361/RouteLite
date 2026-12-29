@@ -2,6 +2,10 @@
 
 RouteLite classifies task difficulty and recommends a reasoning effort. It works with Python 3.10+ and the standard library. Enable Ollama if you want a local model to help classify ambiguous tasks.
 
+![RouteLite CLI output for a typo fix, a pagination task, and a race-condition diagnosis](docs/images/cli-demo.png)
+
+## Quick start
+
 ```powershell
 python -m routelite --json "Diagnose a race condition"
 python -m routelite --json --standard-model my-coding-model "Implement pagination"
@@ -14,6 +18,23 @@ python -m routelite --json --standard-model my-coding-model "Implement paginatio
 | Deep | High | Diagnose a race condition |
 
 The JSON decision includes the offline baseline, the selected tier and the reason for the decision. Set `--light-model`, `--standard-model` and `--deep-model` to include a destination model in the output. RouteLite returns the recommendation for your script or application to use.
+
+## How routing works
+
+```mermaid
+flowchart TD
+    A[Task from CLI or Python API] --> B[Offline rules and example matching]
+    B --> C{Use Ollama for this task?}
+    C -->|Offline mode or clear hybrid decision| F[Keep offline tier]
+    C -->|Model mode or ambiguous hybrid task| D[Local Ollama classifier]
+    D -->|Valid classification| E[Apply complexity guards]
+    D -->|Unavailable, uncertain, or invalid| F
+    E --> G[Return tier, effort, and decision reason]
+    F --> G
+    B -->|Local-only decision| H[Return local result without contacting Ollama]
+```
+
+## Optional Ollama classifier
 
 For optional Ollama classification, start Ollama and install the classifier model locally.
 
